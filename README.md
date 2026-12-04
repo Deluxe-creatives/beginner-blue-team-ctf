@@ -16,7 +16,7 @@ The organizer will privately provide your team assignment, round times, approved
 1. **Establish normal behavior.** On your assigned services, record what legitimate requests should return. Use only organizer-approved access and lab data.
 2. **Investigate.** Review the supplied source and logs. Record times in UTC, keep facts separate from hypotheses, and identify the affected code and root cause.
 3. **Propose a fix.** Submit a focused diff against the version you were given. Explain why the change fixes the problem and show that normal behavior still works. Identify any limitations or checks the organizer needs to perform. Do not deploy or restart a service yourself.
-4. **Submit privately.** For each owned service, send one [defense submission](templates/defense-submission.md), one [incident report](templates/incident-report.md), and the diff. Label revisions and submit before the organizer's announced deadline. If you have no direct evidence of an incident, say so rather than inventing it.
+4. **Submit privately.** For each owned service, send one [defense submission](templates/defense-submission.md), one [bug and incident report](templates/incident-report.md), and the diff. Label revisions and submit before the organizer's announced deadline. If you have no direct evidence of an incident, say so rather than inventing it.
 
 ## Scoring
 
