@@ -11,7 +11,13 @@ Your job is to investigate suspicious activity, fix the underlying problems, and
 
 The organizer will privately provide your team assignment, round times, approved service links, starter materials, relevant log excerpts, and a submission channel. You do not need access to the organizer's host. Only the organizer reviews and deploys changes.
 
-## How to take part
+## Run the six apps locally
+
+The [defensive starter](starter/REVIEW.md) includes runnable source and regression tests for all six apps. It uses synthetic data and starts with the intended defenses in place. You can use it without any event credentials; it is not the live event stack.
+
+From the repository root, run `python3 -m starter.app` and open <http://127.0.0.1:8765>. Run the checks with `python3 -m unittest starter.test_app -v` (Python 3.10+).
+
+## How to take part in a live round
 
 1. **Establish normal behavior.** On your assigned services, record what legitimate requests should return. Use only organizer-approved access and lab data.
 2. **Investigate.** Review the supplied source and logs. Record times in UTC, keep facts separate from hypotheses, and identify the affected code and root cause.
