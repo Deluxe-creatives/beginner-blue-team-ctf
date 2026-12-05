@@ -11,6 +11,15 @@ Your job is to investigate suspicious activity, fix the underlying problems, and
 
 The organizer will privately provide your team assignment, round times, approved service links, starter materials, relevant log excerpts, and a submission channel. You do not need access to the organizer's host. Only the organizer reviews and deploys changes.
 
+## Starter logs
+
+Use your team's sample log pack to practice before live traffic is available:
+
+- [Blue A — Supply Desk, Invoice Desk, Old Backups](evidence/blue-a-starter-logs.jsonl)
+- [Blue B — Document Desk, Staff Portal, Feedback Wall](evidence/blue-b-starter-logs.jsonl)
+
+These are simulated examples, not live Azure logs or evidence of actual incidents. The organizer shares redacted live excerpts privately when available.
+
 ## Run the six apps locally
 
 The [defensive starter](starter/REVIEW.md) includes runnable source and regression tests for all six apps. It uses synthetic data and starts with the intended defenses in place. You can use it without any event credentials; it is not the live event stack.

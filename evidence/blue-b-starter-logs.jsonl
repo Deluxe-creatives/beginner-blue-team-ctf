@@ -1,0 +1,7 @@
+{"type":"evidence_note","source":"Organizer-provided synthetic starter evidence, not live Azure traffic. UTC timestamps and peer addresses are illustrative; sensitive request details are redacted."}
+{"time":"2026-11-27T13:00:05Z","peer":"192.0.2.20","target":"Document Desk","request":"GET /download?name=welcome.txt","status":200}
+{"time":"2026-11-27T13:01:24Z","peer":"192.0.2.51","target":"Document Desk","request":"GET /download?name=[REDACTED]","status":200,"organizer_note":"Requested name appeared to point outside the public document directory; response body not recorded."}
+{"time":"2026-11-27T13:00:11Z","peer":"192.0.2.21","target":"Staff Portal","request":"View employee landing page","status":200}
+{"time":"2026-11-27T13:02:32Z","peer":"192.0.2.52","target":"Staff Portal","request":"View staff-only page","status":200,"organizer_note":"Exercise records show no corresponding staff login; cookie value withheld and response body not recorded."}
+{"time":"2026-11-27T13:00:18Z","peer":"192.0.2.22","target":"Feedback Wall","request":"Submit feedback: Thanks for the event.","status":200}
+{"time":"2026-11-27T13:03:11Z","peer":"192.0.2.53","target":"Feedback Wall","request":"Submit feedback: [CONTENT REDACTED]","status":200,"organizer_note":"Submitted text included unexpected markup. The log does not establish whether it ran in a browser."}

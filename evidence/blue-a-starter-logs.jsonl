@@ -1,0 +1,7 @@
+{"type":"evidence_note","source":"Organizer-provided synthetic starter evidence, not live Azure traffic. UTC timestamps and peer addresses are illustrative; sensitive request details are redacted."}
+{"time":"2026-11-27T13:00:03Z","peer":"192.0.2.10","target":"Supply Desk","request":"GET /search?q=Notebook","status":200}
+{"time":"2026-11-27T13:01:18Z","peer":"192.0.2.41","target":"Supply Desk","request":"GET /search?q=[REDACTED]","status":200,"organizer_note":"Search value contained unexpected database syntax; response body not recorded."}
+{"time":"2026-11-27T13:00:09Z","peer":"192.0.2.11","target":"Invoice Desk","request":"View own invoice","status":200}
+{"time":"2026-11-27T13:02:20Z","peer":"192.0.2.42","target":"Invoice Desk","request":"View invoice [ID REDACTED]","status":200,"organizer_note":"Exercise account records indicate the requested invoice belonged to a different account; response body not recorded."}
+{"time":"2026-11-27T13:00:16Z","peer":"192.0.2.12","target":"Old Backups","request":"GET /","status":200}
+{"time":"2026-11-27T13:03:05Z","peer":"192.0.2.43","target":"Old Backups","request":"GET [ARCHIVE PATH REDACTED]","status":200,"organizer_note":"Request targeted an archive not intended for public distribution; response body not recorded."}
