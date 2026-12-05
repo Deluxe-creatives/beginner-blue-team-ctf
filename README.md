@@ -18,6 +18,8 @@ Use your team's sample log pack to practice before live traffic is available:
 - [Blue A — Supply Desk, Invoice Desk, Old Backups](evidence/blue-a-starter-logs.jsonl)
 - [Blue B — Document Desk, Staff Portal, Feedback Wall](evidence/blue-b-starter-logs.jsonl)
 
+Each pack mixes gateway traffic and selective app audit events. For each owned app, build a short UTC timeline, cite request IDs from both sources, and explain one plausible false lead. Distinguish the outcome you can verify from any impact you can only infer. A `200` alone does not prove a successful incident, and a shared IP does not establish identity.
+
 These are simulated examples, not live Azure logs or evidence of actual incidents. The organizer shares redacted live excerpts privately when available.
 
 ## Run the six apps locally
