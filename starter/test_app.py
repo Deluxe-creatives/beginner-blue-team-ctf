@@ -1,4 +1,3 @@
-import base64
 from http.client import HTTPConnection
 from threading import Thread
 import unittest
@@ -20,11 +19,8 @@ class PracticeAppsTest(unittest.TestCase):
         cls.server.server_close()
         cls.worker.join()
 
-    def get(self, path, user=None, headers=None):
+    def get(self, path, headers=None):
         headers = dict(headers or {})
-        if user:
-            login = f"{user}:{self.server.passwords[user]}".encode()
-            headers["Authorization"] = "Basic " + base64.b64encode(login).decode()
         conn = HTTPConnection("127.0.0.1", self.server.server_port, timeout=2)
         try:
             conn.request("GET", path, headers=headers)
@@ -38,6 +34,13 @@ class PracticeAppsTest(unittest.TestCase):
         self.assertEqual(status, 200)
         for path in HOME:
             self.assertIn(f"href='{path}'", body)
+
+    def test_all_six_apps_open_without_a_password(self):
+        for path in HOME:
+            with self.subTest(path=path):
+                status, _, headers = self.get(path)
+                self.assertEqual(status, 200)
+                self.assertNotIn("WWW-Authenticate", headers)
 
     def test_supply_returns_matching_names_only(self):
         status, body, _ = self.get("/supply?q=notebook")
@@ -53,19 +56,30 @@ class PracticeAppsTest(unittest.TestCase):
         self.assertTrue(headers["Content-Type"].startswith("text/plain"))
         self.assertEqual(self.get("/documents/unlisted")[0], 404)
 
-    def test_invoice_visible_to_owner_only(self):
+    def test_demo_invoice_visible_to_owner_view_only(self):
         path = "/invoices/a4b6cc87-3ecd-4442-b28b-ada3adcf183c"
-        self.assertEqual(self.get(path)[0], 401)
-        status, body, _ = self.get(path, "alex")
+        status, body, _ = self.get(path)
         self.assertEqual(status, 200)
         self.assertIn("Practice invoice: notebooks", body)
-        self.assertEqual(self.get(path, "sam")[0], 404)
-        self.assertNotIn("Practice invoice: notebooks", self.get("/invoices", "sam")[1])
+        self.assertEqual(self.get(f"{path}?as=sam")[0], 404)
+        sam_invoice = "/invoices/d44f08b9-0850-4662-8f88-ae666752d5b7?as=sam"
+        sam_list = self.get("/invoices?as=sam")[1]
+        self.assertIn(f"href='{sam_invoice}'", sam_list)
+        self.assertNotIn("Practice invoice: notebooks", sam_list)
+        self.assertEqual(self.get(sam_invoice)[0], 200)
 
-    def test_staff_portal_requires_staff_role(self):
-        self.assertEqual(self.get("/staff")[0], 401)
-        self.assertEqual(self.get("/staff", "alex")[0], 403)
-        self.assertEqual(self.get("/staff", "sam")[0], 200)
+    def test_demo_staff_portal_shows_staff_view_only(self):
+        status, body, _ = self.get("/staff?as=alex")
+        self.assertEqual(status, 403)
+        self.assertIn("href='/staff?as=sam'", body)
+        self.assertEqual(self.get("/staff?as=sam")[0], 200)
+
+    def test_unknown_demo_view_is_rejected(self):
+        self.assertEqual(self.get("/staff?as=unknown")[0], 400)
+
+    def test_practice_server_rejects_non_loopback_bind(self):
+        with self.assertRaises(ValueError):
+            LabServer(("0.0.0.0", 0))
 
     def test_maintenance_status_is_public_but_archives_are_not(self):
         self.assertIn("Public maintenance status: normal", self.get("/backups")[1])

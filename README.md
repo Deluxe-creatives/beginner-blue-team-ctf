@@ -24,7 +24,7 @@ These are simulated examples, not live Azure logs or evidence of actual incident
 
 ## Run the six apps locally
 
-The [defensive starter](starter/REVIEW.md) includes runnable source and regression tests for all six apps. It uses synthetic data and starts with the intended defenses in place. You can use it without any event credentials; it is not the live event stack.
+The [defensive starter](starter/REVIEW.md) includes runnable source and regression tests for all six apps. It uses synthetic data and includes defensive checks to review. All six replicas open without passwords; Invoice Desk and Staff Portal use selectable practice views to demonstrate access rules. This is not the live event stack.
 
 From the repository root, run `python3 -m starter.app` and open <http://127.0.0.1:8765>. Run the checks with `python3 -m unittest starter.test_app -v` (Python 3.10+).
 

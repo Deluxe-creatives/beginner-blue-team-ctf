@@ -1,10 +1,7 @@
 """Local-only defensive training apps. Run with Python 3.10+; no third-party dependencies."""
 
-import base64
 from contextlib import closing
-import hmac
 import html
-import secrets
 import sqlite3
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
@@ -46,18 +43,24 @@ def search(term):
         )]
 
 
+def demo_views(path):
+    return (f"<p>Practice views: <a href='{path}?as=alex'>Alex (member)</a> · "
+            f"<a href='{path}?as=sam'>Sam (staff)</a></p>")
+
+
 class LabServer(ThreadingHTTPServer):
     def __init__(self, address):
-        self.passwords = {user: secrets.token_urlsafe(24) for user in ROLES}
+        if address[0] != "127.0.0.1":
+            raise ValueError("The practice server must bind to 127.0.0.1")
         super().__init__(address, Handler)
 
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, _format, *_args):
-        # Don't retain query strings or authorization headers.
+        # Don't retain query strings.
         pass
 
-    def respond(self, status, body, content_type="text/html", headers=()):
+    def respond(self, status, body, content_type="text/html"):
         data = body.encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", f"{content_type}; charset=utf-8")
@@ -66,27 +69,11 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Cache-Control", "no-store")
         self.send_header("Referrer-Policy", "no-referrer")
-        for name, value in headers:
-            self.send_header(name, value)
         self.end_headers()
         self.wfile.write(data)
 
     def not_found(self):
         self.respond(404, page("Not found", "<p>No public resource matches this request.</p>"))
-
-    def current_user(self):
-        scheme, _, encoded = self.headers.get("Authorization", "").partition(" ")
-        if scheme.lower() != "basic":
-            return None
-        try:
-            decoded = base64.b64decode(encoded, validate=True)
-        except ValueError:
-            return None
-        username, _, password = decoded.partition(b":")
-        for user, expected in self.server.passwords.items():
-            if username == user.encode("ascii") and hmac.compare_digest(password, expected.encode("ascii")):
-                return user
-        return None
 
     def do_GET(self):
         if self.headers.get_all("Host") != [f"127.0.0.1:{self.server.server_port}"]:
@@ -118,7 +105,8 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self.respond(200, document, "text/plain")
         elif path.path == "/invoices" or path.path.startswith("/invoices/") or path.path == "/staff":
-            self.restricted(path.path)
+            default_view = "sam" if path.path == "/staff" else "alex"
+            self.demo_access(path.path, params.get("as", [default_view])[0])
         elif path.path == "/backups":
             self.respond(200, page(HOME[path.path], "<p>Public maintenance status: normal. No archives are served here.</p>"))
         elif path.path == "/feedback":
@@ -127,20 +115,21 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self.not_found()
 
-    def restricted(self, path):
-        user = self.current_user()
-        if user is None:
-            self.respond(401, page("Sign in required", "<p>Use a local lab identity.</p>"),
-                         headers=(("WWW-Authenticate", 'Basic realm="Blue Team lab", charset="UTF-8"'),))
-        elif path == "/staff":
+    def demo_access(self, path, user):
+        # This selects a synthetic demo identity, not a real login.
+        if user not in ROLES:
+            self.respond(400, page("Unknown practice view", "<p>Choose Alex or Sam.</p>"))
+            return
+        if path == "/staff":
+            views = demo_views("/staff")
             if ROLES[user] != "staff":
-                self.respond(403, page("Staff access required", "<p>This identity does not have the staff role.</p>"))
+                self.respond(403, page("Staff access required", "<p>This view does not have the staff role.</p>" + views))
             else:
-                self.respond(200, page("Staff Portal", "<p>Practice staff dashboard.</p>"))
+                self.respond(200, page("Staff Portal", "<p>Practice staff dashboard.</p>" + views))
         elif path == "/invoices":
-            links = "".join(f"<li><a href='/invoices/{key}'>{html.escape(title)}</a></li>"
+            links = "".join(f"<li><a href='/invoices/{key}?as={user}'>{html.escape(title)}</a></li>"
                             for key, (owner, title) in INVOICES.items() if owner == user)
-            self.respond(200, page("Your invoices", f"<ul>{links}</ul>"))
+            self.respond(200, page("Your invoices", demo_views("/invoices") + f"<ul>{links}</ul>"))
         else:
             invoice = INVOICES.get(path.removeprefix("/invoices/"))
             if invoice is None or invoice[0] != user:
@@ -152,8 +141,6 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     with LabServer(("127.0.0.1", 8765)) as server:
         print("Blue Team starter: http://127.0.0.1:8765", flush=True)
-        for user, password in server.passwords.items():
-            print(f"Local practice identity ({ROLES[user]}): {user} / {password}", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

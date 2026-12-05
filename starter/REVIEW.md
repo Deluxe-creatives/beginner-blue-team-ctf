@@ -10,7 +10,7 @@ Requires Python 3.10 or later, with no dependencies to install.
 python3 -m starter.app
 ```
 
-Open <http://127.0.0.1:8765>. Use the exact address; the server rejects other hosts. To try Invoice Desk or Staff Portal, use the practice usernames and passwords printed when the server starts. `alex` is a member; `sam` is staff. Use separate browser profiles or restart the browser to switch identities if it caches credentials. Passwords are regenerated every time the server restarts. Never reuse them elsewhere. The apps are read-only; the feedback form previews text without saving it.
+Open <http://127.0.0.1:8765>. Use the exact address; the server rejects other hosts. All six apps open without passwords. Invoice Desk opens as Alex (member), and Staff Portal opens as Sam (staff). Use the **Practice views** links on either page to switch between them. These are synthetic views for testing ownership and role checks, not real accounts or authentication. The apps are read-only; the feedback form previews text without saving it.
 
 Run the baseline from another terminal:
 
@@ -23,10 +23,10 @@ python3 -m unittest starter.test_app -v
 | Team | Service | Invariant to verify | Legitimate behavior to preserve |
 | --- | --- | --- | --- |
 | Blue A | `/supply` | Search terms are data, not query structure | Case-insensitive search returns matching names |
-| Blue A | `/invoices` | Only the signed-in owner can read an invoice | A member can list and open their own invoices |
+| Blue A | `/invoices` | Only the simulated owner view can read an invoice | A member can list and open their own invoices |
 | Blue A | `/backups` | Maintenance status does not serve archives | Visitors can read public status |
 | Blue B | `/documents` | Only registered public documents are served | The welcome document opens as plain text |
-| Blue B | `/staff` | The server enforces the staff role | Staff can open the dashboard |
+| Blue B | `/staff` | The server enforces the staff role for the selected practice view | Staff can open the dashboard |
 | Blue B | `/feedback` | Feedback is displayed as literal text | Ordinary punctuation is preserved in the preview |
 
 ## What to submit
